@@ -1,0 +1,62 @@
+name: "momentum_alpha_research"
+description: "Autonomous research loop for cross-sectional momentum signals"
+
+provider: "openai"
+
+agents:
+  - name: hypothesis
+    role: hypothesis_generator
+    model: gpt-4o
+    temperature: 0.7
+    max_tokens: 4096
+
+  - name: literature
+    role: literature_reviewer
+    model: gpt-4o
+    temperature: 0.5
+    max_tokens: 4096
+
+  - name: codegen
+    role: code_generator
+    model: gpt-4o
+    temperature: 0.2
+    max_tokens: 8192
+
+  - name: critic
+    role: critic
+    model: gpt-4o
+    temperature: 0.3
+    max_tokens: 4096
+
+workflow:
+  name: research_loop
+  description: "Fully autonomous alpha research with convergence-based termination"
+  max_rounds: 10
+
+engine:
+  framework_path: ""
+  max_iterations: 10
+
+  convergence:
+    min_sharpe: 0.5
+    min_ic_tstat: 2.0
+    min_ic_ir: 0.3
+    max_drawdown: -0.3
+    min_hit_rate: 0.52
+    max_turnover: 5.0
+    require_all_periods: true
+    min_period_sharpe: 0.0
+
+  hpo:
+    search_space:
+      lookback: [5, 10, 20, 40, 60]
+      decay: [0.9, 0.95, 0.97, 0.99]
+      max_weight: [0.02, 0.05, 0.1]
+      vol_target: [0.05, 0.1, 0.15, 0.2]
+    n_trials: 100
+    seed: 42
+    early_stop_patience: 20
+    min_trials_before_stop: 30
+    objective: ic_ir
+
+output_dir: "outputs"

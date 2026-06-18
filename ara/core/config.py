@@ -29,6 +29,34 @@ class AgentConfig(BaseModel):
         return v
 
 
+class ConvergenceConfig(BaseModel):
+    min_sharpe: float = 0.5
+    min_ic_tstat: float = 2.0
+    min_ic_ir: float = 0.3
+    max_drawdown: float = -0.3
+    min_hit_rate: float = 0.52
+    max_turnover: float = 5.0
+    require_all_periods: bool = True
+    min_period_sharpe: float = 0.0
+
+
+class HPOSearchConfig(BaseModel):
+    search_space: dict[str, list[Any]] = {}
+    n_trials: int = 100
+    seed: int = 42
+    early_stop_patience: int = 20
+    min_trials_before_stop: int = 30
+    objective: str = "ic_ir"
+
+
+class EngineConfig(BaseModel):
+    framework_path: str = ""
+    data_paths: dict[str, str] = {}
+    convergence: ConvergenceConfig = ConvergenceConfig()
+    hpo: HPOSearchConfig = HPOSearchConfig()
+    max_iterations: int = 10
+
+
 class WorkflowConfig(BaseModel):
     name: str
     description: str = ""
@@ -44,6 +72,7 @@ class ResearchConfig(BaseModel):
     agents: list[AgentConfig]
     tools: list[ToolConfig] = []
     workflow: WorkflowConfig = WorkflowConfig(name="default")
+    engine: EngineConfig = EngineConfig()
     output_dir: str = "outputs"
 
     @field_validator("agents")

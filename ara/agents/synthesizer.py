@@ -6,30 +6,7 @@ from ara.agents.base import BaseAgent
 from ara.core.config import AgentConfig
 from ara.core.llm import LLMClient
 from ara.core.tool_registry import ToolRegistry
-
-SYSTEM_PROMPT = """You are a research director who synthesizes findings into actionable conclusions.
-
-Your role is to:
-1. Integrate findings from hypothesis generation, literature review, quantitative testing, and critique
-2. Identify the highest-conviction ideas that survived scrutiny
-3. Propose concrete next steps for implementation
-4. Write a concise research memo
-
-Structure your output as:
-## Executive Summary
-One paragraph overview of the key finding.
-
-## Surviving Hypotheses
-Ranked list of ideas that passed all stages.
-
-## Rejected Ideas
-What was eliminated and why.
-
-## Implementation Roadmap
-Concrete steps to move from research to a tradeable signal.
-
-## Open Questions
-What remains unresolved and needs further investigation."""
+from ara.prompts.synthesizer import SYSTEM, format_prompt
 
 
 class SynthesizerAgent(BaseAgent):
@@ -42,22 +19,16 @@ class SynthesizerAgent(BaseAgent):
         config = config or AgentConfig(
             name="synthesizer",
             role="synthesizer",
-            system_prompt=SYSTEM_PROMPT,
+            system_prompt=SYSTEM,
             temperature=0.4,
         )
+        if not config.system_prompt:
+            config = config.model_copy(update={"system_prompt": SYSTEM})
         super().__init__(config, llm or LLMClient(), tools or ToolRegistry())
 
     def build_prompt(self, query: str, context: list[dict[str, Any]]) -> str:
-        parts = [f"Synthesize the following research into a final report:\n{query}"]
-
-        parts.append("\n--- Complete research pipeline output ---")
-        for c in context:
-            parts.append(f"\n## {c.get('agent', '')} ({c.get('role', '')})")
-            parts.append(c.get("response", ""))
-        parts.append("--- End pipeline output ---")
-
-        parts.append(
-            "\nWrite a comprehensive research memo. "
-            "Focus on what survived the critic's review."
+        findings = "\n\n".join(
+            f"## {c.get('agent', '')} ({c.get('role', '')})\n{c.get('response', '')}"
+            for c in context
         )
-        return "\n".join(parts)
+        return format_prompt(query, findings or "No findings to synthesize.")

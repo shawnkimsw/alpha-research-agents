@@ -1,7 +1,7 @@
+from ara.agents.codegen import CodeGenAgent
 from ara.agents.critic import CriticAgent
-from ara.agents.hypothesis import HypothesisAgent, SYSTEM_PROMPT
+from ara.agents.hypothesis import HypothesisAgent
 from ara.agents.literature import LiteratureAgent
-from ara.agents.quant import QuantAgent
 from ara.agents.synthesizer import SynthesizerAgent
 from ara.core.message import Role
 
@@ -39,16 +39,17 @@ class TestLiteratureAgent:
         assert "H1" in prompt
 
 
-class TestQuantAgent:
+class TestCodeGenAgent:
     def test_init_defaults(self):
-        agent = QuantAgent()
-        assert agent.name == "quant"
-        assert "market_data" in agent.config.tools
+        agent = CodeGenAgent()
+        assert agent.name == "codegen"
+        assert agent.config.role == "code_generator"
+        assert agent.config.temperature == 0.2
 
     def test_build_prompt(self):
-        agent = QuantAgent()
-        prompt = agent.build_prompt("test momentum", [])
-        assert "test momentum" in prompt
+        agent = CodeGenAgent()
+        prompt = agent.build_prompt("momentum signal", [])
+        assert "momentum signal" in prompt
 
 
 class TestCriticAgent:

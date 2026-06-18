@@ -33,6 +33,9 @@ class BaseAgent(ABC):
         ...
 
     def run(self, query: str, context: list[dict[str, Any]] | None = None) -> str:
+        system_msgs = [m for m in self.messages if m.role == Role.SYSTEM]
+        self.messages = system_msgs
+
         prompt = self.build_prompt(query, context or [])
         self.messages.append(Message(role=Role.USER, content=prompt))
 
