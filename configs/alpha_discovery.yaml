@@ -1,0 +1,62 @@
+name: alpha_discovery
+description: Multi-agent pipeline for systematic alpha hypothesis testing
+provider: openai
+
+agents:
+  - name: hypothesis
+    role: hypothesis_generator
+    model: gpt-4o
+    temperature: 0.8
+    max_tokens: 4096
+    tools: []
+
+  - name: literature
+    role: literature_reviewer
+    model: gpt-4o
+    temperature: 0.5
+    max_tokens: 4096
+    tools: []
+
+  - name: quant
+    role: quantitative_analyst
+    model: gpt-4o
+    temperature: 0.3
+    max_tokens: 4096
+    tools:
+      - market_data
+      - screener
+      - statistics
+
+  - name: critic
+    role: critic
+    model: gpt-4o
+    temperature: 0.3
+    max_tokens: 4096
+    tools: []
+
+  - name: synthesizer
+    role: synthesizer
+    model: gpt-4o
+    temperature: 0.4
+    max_tokens: 4096
+    tools: []
+
+tools:
+  - name: market_data
+    module: ara.tools.market_data
+    class_name: MarketDataTool
+
+  - name: screener
+    module: ara.tools.screener
+    class_name: ScreenerTool
+
+  - name: statistics
+    module: ara.tools.statistics
+    class_name: StatisticsTool
+
+workflow:
+  name: alpha_discovery
+  max_rounds: 1
+  convergence_threshold: 0.8
+
+output_dir: outputs
